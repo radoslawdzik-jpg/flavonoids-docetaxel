@@ -90,7 +90,7 @@ def heldout_benchmarks(du,out):
             doc0=float(combo_train[combo_train[CONC].eq(0)].mean_pct.iloc[0])
             xs=single_train[CONC].to_numpy(float); ys=single_train.mean_pct.to_numpy(float)
             def hh(x,z):return hill(x,z[0],z[1],z[2],ctrl0)
-            z=least_squares(lambda v:hh(xs,v)-ys,[max(0,min(ys)*.75),35.,1.2],bounds=([0.,.1,.2],[min(150.,max(ctrl0,.1)),1000.,6.]),max_nfev=3000).x
+            z=least_squares(lambda v:hh(xs,v)-ys,[max(0,min(ys)*.75),35.,1.2],bounds=([0.,.1,.2],[ctrl0,1000.,6.]),max_nfev=3000).x
             xx=combo_train[CONC].to_numpy(float)
             rr=combo_train.mean_pct.to_numpy(float)-hh(xx,z)*doc0/ctrl0
             mask=xx>0
@@ -121,7 +121,7 @@ def biological_cluster_bootstrap(du,out,iterations=400):
         mat=g.pivot(index='bio_experiment',columns=CONC,values='response_pct').sort_index(axis=1)
         doses=mat.columns.to_numpy(float)
         def fit(y):
-            ctrl=float(y[doses==0][0]); upper=min(150.,max(ctrl,.1))
+            ctrl=float(y[doses==0][0]); upper=ctrl
             res=least_squares(lambda z:hill(doses,z[0],z[1],z[2],ctrl)-y,
                 [max(0,min(y)*.75),35,1.2],bounds=([0,.1,.2],[upper,1000,6]),max_nfev=3000)
             if not res.success:return None

@@ -1,0 +1,3 @@
+Archive revision 0.3.2 (packaging only; software unchanged at 0.3.0). S10 contains 23 genes (22 shared + CDK1); S11 contains 4155 rows, including 1385 triple_overlap rows and two pairwise comparisons. Use triple_overlap for manuscript S11 interpretation. S10/S11 supplied unchanged, not independently regenerated. Historical validation limitations remain.
+
+Archive v0.3.2: no pre-rendered figures are distributed. All supplementary tables S1–S18 are included, with the S3 companion CSV. Plot-generating source code is retained where applicable. Software and numerical data are unchanged from the previous archive.

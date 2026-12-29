@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Run every available numerical workflow; figures are never created."""
-import argparse, json, hashlib, sys, platform
+"""Run downstream workflows and optional reviewer validation."""
+import argparse, json, hashlib, sys, platform, subprocess
 from pathlib import Path
 import numpy as np,pandas as pd,scipy
 from src.run_processed import run as core
@@ -9,7 +9,7 @@ from src.transcriptomics import main as geo_main
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--with-geo',action='store_true',help='Run GEO if external inputs are available; see README');p.add_argument('--out',type=Path,default=Path('outputs'));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--with-geo',action='store_true',help='Run GEO if external inputs are available; see README');p.add_argument('--reviewer-validation',action='store_true');p.add_argument('--out',type=Path,default=Path('outputs'));a=p.parse_args()
     du=Path('data/processed/du145_biological_means.csv');hp=Path('data/processed/hprec_biological_means.csv')
     if not du.exists() or not hp.exists():raise FileNotFoundError('Processed input files not found; run from repository root')
     out=a.out;out.mkdir(parents=True,exist_ok=True)
@@ -21,6 +21,10 @@ def main():
         if not all(z.exists() for z in args):raise FileNotFoundError('GEO requested, but one or more licensed external inputs are missing; see README')
         run(*args,out/'transcriptomics');manifest['geo_executed']=True
         manifest['external_sha256']={z.name:sha(z) for z in args}
+    if a.reviewer_validation:
+        for folder,script in [('hill_stability','run_stability.py'),('phase9','combination_lobo_validation.py')]:
+            subprocess.run([sys.executable,str(Path('src')/folder/script),'--input',str(du),'--out',str(out/folder)],check=True)
+        manifest['figure_generation']=True
     # Manuscript text benchmark (rounded to 2 decimals); not a full-table concordance test.
     expected={'hill_bliss':(5.54,6.69),'hill_interaction':(1.54,2.32),'direct_linear_combination':(2.26,2.89)}
     checks=[]
