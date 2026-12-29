@@ -60,9 +60,9 @@ def fit_hill(group):
     if len(g)<4 or not (g[CONC]==0).any(): return None
     top=float(g.loc[g[CONC]==0,'mean_pct'].mean())
     x=g[CONC].to_numpy(float); y=g.mean_pct.to_numpy(float)
-    start=[max(0,min(float(np.min(y)),top)),50.,1.]
+    start=[max(0,min(float(np.min(y))*.75,top)),35.,1.2]
     def residual(p): return hill(x,*p,top)-y
-    res=least_squares(residual,start,bounds=([0,1e-4,0.1],[max(150.,top+20),1e4,8]),max_nfev=10000)
+    res=least_squares(residual,start,bounds=([0,.1,.2],[top,1000,6]),max_nfev=3000,ftol=1e-10,xtol=1e-10,gtol=1e-10)
     bottom,ec50,slope=map(float,res.x)
     # Absolute 50%-of-control threshold is only reported when observed within tested range.
     # This is separate from the Hill half-amplitude EC50.
@@ -88,8 +88,8 @@ def fit_interaction(g, pars, excluded=None):
     def fun(p):
         A,K=p
         return np.r_[baseline+A*x/(K+x)-obs,0.15*A]
-    res=least_squares(fun,[-10,35],bounds=([-150,0.01],[150,10000]),max_nfev=10000)
-    return dict(amplitude_pct=float(res.x[0]),k_uM=float(res.x[1]),docetaxel_only_pct=doc,control_pct=ctrl,lambda_=0.15)
+    res=least_squares(fun,[float(np.clip(np.mean(obs-baseline),-100,100)),35],bounds=([-100,1],[100,500]),max_nfev=2000)
+    return dict(amplitude_pct=float(res.x[0]),k_uM=float(res.x[1]),docetaxel_only_pct=doc,control_pct=ctrl,lambda_=0.0225,regularisation_residual_multiplier=0.15)
 
 def model_predict(c,pars,ip):
     h=hill(c,pars['bottom_pct'],pars['ec50_uM'],pars['hill_slope'],pars['top_pct'])
